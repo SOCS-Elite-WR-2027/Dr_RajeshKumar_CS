@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [44fa5e5] - 2026-12-23 22:29:44 IST
+
+- **Progression**: `75e57de` --> `7605302` --> `44fa5e5`
+- **Old Commit Hash**: `75e57de`
+- **New Commit Hash**: `44fa5e5`
+- **Timestamp (IST)**: `2026-12-23 22:29:44 IST`
+- **Commit Message**: `committed`
+
+### Progression Summary
+Updated `PROMPT.md` with a concise revision (1 insertion, 12 deletions).
+Trimmed outdated lines from the prompt template to keep it streamlined.
+Kept the agent wiring, `opencode.json`, and `setup/AGENTS.md` unchanged from the previous commit.
+This commit continues the progression on the `development` branch.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__21-01-44.log` remains the latest recorded session log.
+Earlier activity showed VS Code open on `PROMPT.md` and git configuration commands.
+No new manual typing inside `PROMPT.md` beyond the staged cleanup was recorded in a newer log.
+The log aligns with the progression leading into this commit.
+
+---
+
 ## [75e57de] - 2026-12-23 22:13:02 IST
 
 - **Progression**: `0bc95d4` --> `75e57de`
