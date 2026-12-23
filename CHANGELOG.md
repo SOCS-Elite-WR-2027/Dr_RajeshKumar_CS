@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [75e57de] - 2026-12-23 22:13:02 IST
+
+- **Progression**: `0bc95d4` --> `75e57de`
+- **Old Commit Hash**: `0bc95d4`
+- **New Commit Hash**: `75e57de`
+- **Timestamp (IST)**: `2026-12-23 22:13:02 IST`
+- **Commit Message**: `chore: update project files and commit Antigravity changes`
+
+### Progression Summary
+Moved the `commit-progression-changelog-builder` skill and its `update_changelog.py` helper script from `setup/.agents/` to the root `.agents/` folder.
+Updated `opencode.json` so `skills` points to `./.agents/skills`, registering the skill from the repository root.
+Updated all `setup/.agents/skills/...` path references inside `setup/AGENTS.md` to `.agents/skills/...`.
+Left unstaged changes in `PROMPT.md` untouched so this commit captures only the agent layout and registration updates.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__21-01-44.log` is the newest log file for this session.
+It captures VS Code activity in `PROMPT.md`, configuring git `user.name` and `user.email`, and brief Chrome browsing (Google, WhatsApp, GitHub).
+The file moves and config edits in `opencode.json` and `setup/AGENTS.md` were applied via the Antigravity assistant rather than typed directly.
+The log matches the git setup leading into this commit.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
