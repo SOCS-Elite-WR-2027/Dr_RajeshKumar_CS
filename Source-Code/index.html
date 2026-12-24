@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Daily to-do list mobile app for Computer Science students." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Do To List — Daily Student Tasks</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --soft: #f1f5f9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #6366f1;
+        --primary-fg: #ffffff;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --soft: #0f172a;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--primary); color: var(--primary-fg);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    h1 { font-size: 18px; line-height: 1.2; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14); color: var(--warning);
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .progress-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .progress-track { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 2px 8px; }
+    .task {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; margin-bottom: 8px;
+    }
+    .check {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+      border: 2px solid var(--muted); background: transparent; color: #fff;
+      font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer;
+    }
+    .check.done { background: var(--success); border-color: var(--success); }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .task-title.done { text-decoration: line-through; color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; font-size: 11px; }
+    .tag { padding: 2px 8px; border-radius: 6px; font-weight: 600; background: rgba(79, 70, 229, 0.12); color: var(--primary); }
+    .pri-high { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .pri-med { background: rgba(217, 119, 6, 0.14); color: var(--warning); }
+    .pri-low { background: rgba(22, 163, 74, 0.14); color: var(--success); }
+    .del {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 16px; padding: 2px 6px; cursor: pointer;
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .fab {
+      position: fixed; right: max(18px, calc(50% - 222px)); bottom: 76px;
+      width: 52px; height: 52px; border-radius: 16px; border: none;
+      background: var(--primary); color: var(--primary-fg);
+      font-size: 26px; font-weight: 500; box-shadow: 0 10px 24px rgba(79, 70, 229, 0.35);
+      cursor: pointer; z-index: 20;
+    }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: flex; justify-content: center; z-index: 15;
+    }
+    .nav-inner { width: 100%; max-width: 480px; display: flex; justify-content: space-around; align-items: center; }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 600; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer; padding: 6px 12px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: flex-end; justify-content: center; z-index: 30;
+    }
+    .modal-bg.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 480px; background: var(--card);
+      border-top-left-radius: 24px; border-top-right-radius: 24px;
+      padding: 18px 16px 24px; border-top: 1px solid var(--border);
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .field {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 14px; margin-bottom: 10px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: var(--primary); color: var(--primary-fg);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 12px; }
+    .subject-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">DT</div>
+        <div>
+          <h1>Do To List</h1>
+          <div class="subtitle" id="todayDate">Daily Student Tasks</div>
+        </div>
+      </div>
+      <div class="badge" id="streakBadge">🔥 0 done</div>
+    </header>
+
+    <!-- Tab: Today -->
+    <main id="tab-today">
+      <div class="card">
+        <div class="progress-head">
+          <span>Today's Progress</span>
+          <span id="progressText">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="filters" id="filterRow"></div>
+      <div class="section-title">Tasks</div>
+      <div id="taskList"></div>
+    </main>
+
+    <!-- Tab: Subjects -->
+    <main id="tab-subjects" class="hidden">
+      <div class="section-title">CS Subjects Overview</div>
+      <div id="subjectsList"></div>
+    </main>
+
+    <!-- Tab: Stats -->
+    <main id="tab-stats" class="hidden">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="subtitle">Total Tasks</div>
+          <div class="kpi-val" id="statTotal">0</div>
+        </div>
+        <div class="card">
+          <div class="subtitle">Completed</div>
+          <div class="kpi-val" id="statDone" style="color: var(--success)">0</div>
+        </div>
+        <div class="card">
+          <div class="subtitle">Pending</div>
+          <div class="kpi-val" id="statPending">0</div>
+        </div>
+        <div class="card">
+          <div class="subtitle">High Priority</div>
+          <div class="kpi-val" id="statHigh" style="color: var(--danger)">0</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="progress-head"><span>Overall Completion</span><span id="statPct">0%</span></div>
+        <div class="progress-track">
+          <div class="progress-fill" id="statBar" style="width: 0%"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="fab" id="fabBtn" aria-label="Add task">+</button>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="today"><span>✓</span><span>Today</span></button>
+      <button class="nav-btn" data-tab="subjects"><span>▤</span><span>Subjects</span></button>
+      <button class="nav-btn" data-tab="stats"><span>◔</span><span>Progress</span></button>
+    </div>
+  </nav>
+
+  <!-- Quick Add Sheet -->
+  <div class="modal-bg" id="modalBg">
+    <div class="sheet">
+      <div class="sheet-head">
+        <strong>New Task</strong>
+        <button class="del" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <input class="field" id="inputTitle" type="text" placeholder="e.g., Practice Binary Tree DFS" />
+      <div class="row">
+        <select class="field" id="inputSubject">
+          <option value="DSA">DSA</option>
+          <option value="OS">OS</option>
+          <option value="DBMS">DBMS</option>
+          <option value="Networks">Networks</option>
+          <option value="Project">Project</option>
+        </select>
+        <select class="field" id="inputPriority">
+          <option value="High">High</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <input class="field" id="inputTime" type="text" placeholder="Due time (e.g., Today · 6:00 PM)" />
+      <button class="btn-primary" id="saveTaskBtn">Add Task</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'do_to_list_tasks_v1';
+    const DEFAULT_TASKS = [
+      { id: 1, title: 'Solve 3 Binary Tree DFS problems', subject: 'DSA', priority: 'High', due: 'Today · 10:30 AM', done: false },
+      { id: 2, title: 'Finish OS CPU Scheduling lab notes', subject: 'OS', priority: 'High', due: 'Today · 2:00 PM', done: false },
+      { id: 3, title: 'Practice SQL JOIN & subquery sheet', subject: 'DBMS', priority: 'Medium', due: 'Today · 4:30 PM', done: true },
+      { id: 4, title: 'Read TCP Congestion Control chapter', subject: 'Networks', priority: 'Low', due: 'Today · 8:00 PM', done: false }
+    ];
+
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_TASKS;
+    let activeFilter = 'All';
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    const priClass = (p) => p === 'High' ? 'pri-high' : p === 'Low' ? 'pri-low' : 'pri-med';
+
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString(undefined, {
+      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+    });
+
+    function render() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pending = total - done;
+      const high = tasks.filter(t => !t.done && t.priority === 'High').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('streakBadge').textContent = `✓ ${done}/${total}`;
+      document.getElementById('progressText').textContent = `${done} / ${total}`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statHigh').textContent = high;
+      document.getElementById('statPct').textContent = `${pct}%`;
+      document.getElementById('statBar').style.width = `${pct}%`;
+
+      const filters = ['All', 'Pending', 'Completed', 'High'];
+      const filterRow = document.getElementById('filterRow');
+      filterRow.innerHTML = filters.map(f =>
+        `<button class="chip ${activeFilter === f ? 'active' : ''}" data-filter="${f}">${f}</button>`
+      ).join('');
+      filterRow.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { activeFilter = btn.dataset.filter; render(); };
+      });
+
+      const visible = tasks.filter(t => {
+        if (activeFilter === 'Pending') return !t.done;
+        if (activeFilter === 'Completed') return t.done;
+        if (activeFilter === 'High') return t.priority === 'High';
+        return true;
+      });
+
+      const listEl = document.getElementById('taskList');
+      if (!visible.length) {
+        listEl.innerHTML = '<div class="empty">No tasks here. Tap + to add one.</div>';
+      } else {
+        listEl.innerHTML = visible.map(t => `
+          <div class="task">
+            <button class="check ${t.done ? 'done' : ''}" data-toggle="${t.id}" aria-label="Toggle task">${t.done ? '✓' : ''}</button>
+            <div class="task-body">
+              <div class="task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+              <div class="meta">
+                <span class="tag">${escapeHtml(t.subject)}</span>
+                <span class="tag ${priClass(t.priority)}">${escapeHtml(t.priority)}</span>
+                <span style="color: var(--muted)">${escapeHtml(t.due)}</span>
+              </div>
+            </div>
+            <button class="del" data-del="${t.id}" aria-label="Delete task">✕</button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-toggle]').forEach(btn => {
+          btn.onclick = () => {
+            const item = tasks.find(x => x.id === Number(btn.dataset.toggle));
+            if (item) { item.done = !item.done; save(); render(); }
+          };
+        });
+        listEl.querySelectorAll('[data-del]').forEach(btn => {
+          btn.onclick = () => {
+            tasks = tasks.filter(x => x.id !== Number(btn.dataset.del));
+            save(); render();
+          };
+        });
+      }
+
+      const subjects = ['DSA', 'OS', 'DBMS', 'Networks', 'Project'];
+      document.getElementById('subjectsList').innerHTML = subjects.map(s => {
+        const subTasks = tasks.filter(t => t.subject === s);
+        const subDone = subTasks.filter(t => t.done).length;
+        const subPct = subTasks.length ? Math.round((subDone / subTasks.length) * 100) : 0;
+        return `
+          <div class="card">
+            <div class="subject-row">
+              <span>${s}</span>
+              <span style="color: var(--muted)">${subDone}/${subTasks.length} done</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${subPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['today', 'subjects', 'stats'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== btn.dataset.tab);
+        });
+      };
+    });
+
+    const modalBg = document.getElementById('modalBg');
+    const openModal = () => { modalBg.classList.add('open'); document.getElementById('inputTitle').focus(); };
+    const closeModal = () => modalBg.classList.remove('open');
+
+    document.getElementById('fabBtn').onclick = openModal;
+    document.getElementById('closeModalBtn').onclick = closeModal;
+    modalBg.onclick = (e) => { if (e.target === modalBg) closeModal(); };
+
+    document.getElementById('saveTaskBtn').onclick = () => {
+      const title = document.getElementById('inputTitle').value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: Date.now(),
+        title,
+        subject: document.getElementById('inputSubject').value,
+        priority: document.getElementById('inputPriority').value,
+        due: document.getElementById('inputTime').value.trim() || 'Today',
+        done: false
+      });
+      document.getElementById('inputTitle').value = '';
+      document.getElementById('inputTime').value = '';
+      save();
+      closeModal();
+      render();
+    };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

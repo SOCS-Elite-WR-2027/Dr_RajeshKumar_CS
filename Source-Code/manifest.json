@@ -1,0 +1,19 @@
+{
+  "name": "Do To List — Student Daily Tasks",
+  "short_name": "Do To List",
+  "description": "A clean daily to-do list mobile app for Computer Science students.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
